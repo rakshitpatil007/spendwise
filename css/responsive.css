@@ -1,0 +1,129 @@
+/* ==========================================================================
+   SpendWise – Responsive Breakpoints (Tablet & Mobile)
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .budget-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .insights-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 960px) {
+    .mobile-only {
+        display: inline-flex;
+    }
+
+    .auth-container {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        max-width: 520px;
+    }
+
+    .auth-hero-title {
+        font-size: 28px;
+    }
+
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.65);
+        backdrop-filter: blur(3px);
+        z-index: 35;
+    }
+
+    .main-wrapper {
+        margin-left: 0;
+    }
+
+    .budgets-top-grid,
+    .insights-detail-grid,
+    .recommendations-list {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .topbar {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+    }
+
+    .topbar-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .demo-banner {
+        margin: 12px 16px 0;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .main-content {
+        padding: 16px 16px 40px;
+    }
+
+    .kpi-grid,
+    .budget-cards-grid,
+    .summary-strip,
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .inline-budget-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-controls {
+        width: 100%;
+    }
+
+    .filter-controls select {
+        flex: 1 1 140px;
+    }
+
+    .category-legend {
+        grid-template-columns: 1fr;
+    }
+
+    .report-export-actions {
+        width: 100%;
+    }
+
+    .report-export-actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .toast-container {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        max-width: none;
+    }
+}

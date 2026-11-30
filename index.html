@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpendWise – AI Expense &amp; Budget Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+
+    <!-- External Libraries (UMD builds so app works on localhost and file://) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+    <!-- SpendWise Application Scripts -->
+    <script defer src="js/config.js"></script>
+    <script defer src="js/storage.js"></script>
+    <script defer src="js/auth.js"></script>
+    <script defer src="js/transactions.js"></script>
+    <script defer src="js/budgets.js"></script>
+    <script defer src="js/insights.js"></script>
+    <script defer src="js/charts.js"></script>
+    <script defer src="js/reports.js"></script>
+    <script defer src="js/app.js"></script>
+</head>
+<body>
+    <!-- =================================================================== -->
+    <!-- AUTHENTICATION SCREEN                                               -->
+    <!-- =================================================================== -->
+    <section id="auth-screen" class="auth-screen" aria-label="Authentication">
+        <div class="auth-bg-glow auth-bg-glow-1"></div>
+        <div class="auth-bg-glow auth-bg-glow-2"></div>
+
+        <div class="auth-container">
+            <div class="auth-hero">
+                <div class="brand-logo brand-logo-lg">
+                    <div class="brand-icon">
+                        <i data-lucide="wallet"></i>
+                    </div>
+                    <div>
+                        <span class="brand-name">SpendWise</span>
+                        <span class="brand-tag">AI Expense &amp; Budget Tracker</span>
+                    </div>
+                </div>
+
+                <h1 class="auth-hero-title">
+                    Take control of your money with <span class="text-gradient">smart statistical insights</span>.
+                </h1>
+                <p class="auth-hero-desc">
+                    Track income and expenses, enforce category budgets with 80% warning alerts, predict month-end spending, and export clean financial reports.
+                </p>
+
+                <div class="auth-feature-list">
+                    <div class="auth-feature-item">
+                        <div class="auth-feature-icon"><i data-lucide="shield-check"></i></div>
+                        <div>
+                            <strong>Private &amp; Isolated Data</strong>
+                            <span>Secured with Supabase Auth &amp; Row Level Security policies.</span>
+                        </div>
+                    </div>
+                    <div class="auth-feature-item">
+                        <div class="auth-feature-icon"><i data-lucide="sparkles"></i></div>
+                        <div>
+                            <strong>Transparent AI Insights</strong>
+                            <span>Real-time pattern analysis &amp; statistical month-end forecasts.</span>
+                        </div>
+                    </div>
+                    <div class="auth-feature-item">
+                        <div class="auth-feature-icon"><i data-lucide="bell-ring"></i></div>
+                        <div>
+                            <strong>Proactive Budget Alerts</strong>
+                            <span>Automatic warnings at 80% usage and exceeded budget alerts.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-card">
+                <div class="auth-card-header">
+                    <div id="auth-mode-badge" class="mode-badge mode-badge-demo">
+                        <span class="mode-dot"></span>
+                        <span id="auth-mode-text">Demo Mode (LocalStorage)</span>
+                    </div>
+                    <p id="auth-mode-hint" class="auth-mode-hint">
+                        Supabase keys are not configured yet. Accounts and data are stored locally in your browser.
+                    </p>
+                </div>
+
+                <div class="auth-tabs" role="tablist">
+                    <button id="tab-login" type="button" class="auth-tab active" role="tab" aria-selected="true">Sign In</button>
+                    <button id="tab-register" type="button" class="auth-tab" role="tab" aria-selected="false">Create Account</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form" novalidate>
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="mail" class="input-icon"></i>
+                            <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" required />
+                        </div>
+                        <span id="login-email-error" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock" class="input-icon"></i>
+                            <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" required />
+                            <button type="button" id="login-password-toggle" class="input-action-btn" aria-label="Toggle password visibility">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                        <span id="login-password-error" class="field-error"></span>
+                    </div>
+
+                    <div id="login-form-error" class="form-alert hidden"></div>
+
+                    <button type="submit" id="login-submit-btn" class="btn btn-primary btn-full">
+                        <span>Sign In</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form hidden" novalidate>
+                    <div class="form-group">
+                        <label for="register-name">Full Name</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="user" class="input-icon"></i>
+                            <input type="text" id="register-name" placeholder="Alex Morgan" autocomplete="name" required />
+                        </div>
+                        <span id="register-name-error" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-email">Email Address</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="mail" class="input-icon"></i>
+                            <input type="email" id="register-email" placeholder="you@example.com" autocomplete="email" required />
+                        </div>
+                        <span id="register-email-error" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock" class="input-icon"></i>
+                            <input type="password" id="register-password" placeholder="At least 6 characters" autocomplete="new-password" required />
+                            <button type="button" id="register-password-toggle" class="input-action-btn" aria-label="Toggle password visibility">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                        <span id="register-password-error" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-confirm">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="check-circle-2" class="input-icon"></i>
+                            <input type="password" id="register-confirm" placeholder="Re-enter password" autocomplete="new-password" required />
+                        </div>
+                        <span id="register-confirm-error" class="field-error"></span>
+                    </div>
+
+                    <div id="register-form-error" class="form-alert hidden"></div>
+
+                    <button type="submit" id="register-submit-btn" class="btn btn-primary btn-full">
+                        <span>Create Account</span>
+                        <i data-lucide="user-plus"></i>
+                    </button>
+                </form>
+
+                <!-- Demo Quick Login (shown in Demo Mode) -->
+                <div id="demo-login-section" class="demo-divider-section">
+                    <div class="divider"><span>or explore right away</span></div>
+                    <button type="button" id="demo-quick-login-btn" class="btn btn-secondary btn-full">
+                        <i data-lucide="zap"></i>
+                        <span>Continue in Demo Mode</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MAIN DASHBOARD APPLICATION SHELL                                    -->
+    <!-- =================================================================== -->
+    <div id="app-shell" class="app-shell hidden">
+        <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="sidebar" aria-label="Main Navigation">
+            <div class="sidebar-top">
+                <div class="brand-logo">
+                    <div class="brand-icon">
+                        <i data-lucide="wallet"></i>
+                    </div>
+                    <div>
+                        <span class="brand-name">SpendWise</span>
+                        <span class="brand-tag">Smart Finance</span>
+                    </div>
+                </div>
+                <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button type="button" class="nav-item active" data-view="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button type="button" class="nav-item" data-view="transactions">
+                    <i data-lucide="arrow-left-right"></i>
+                    <span>Transactions</span>
+                </button>
+                <button type="button" class="nav-item" data-view="budgets">
+                    <i data-lucide="target"></i>
+                    <span>Budgets</span>
+                    <span id="nav-budget-badge" class="nav-badge hidden">!</span>
+                </button>
+                <button type="button" class="nav-item" data-view="insights">
+                    <i data-lucide="sparkles"></i>
+                    <span>AI Insights</span>
+                </button>
+                <button type="button" class="nav-item" data-view="reports">
+                    <i data-lucide="file-bar-chart-2"></i>
+                    <span>Reports</span>
+                </button>
+            </nav>
+
+            <!-- Demo Mode Controls -->
+            <div id="sidebar-demo-box" class="sidebar-demo-box hidden">
+                <div class="sidebar-demo-title">
+                    <span class="mode-dot"></span>
+                    <span>Demo Mode Active</span>
+                </div>
+                <p class="sidebar-demo-text">Data is saved locally in your browser.</p>
+                <div class="sidebar-demo-actions">
+                    <button type="button" id="load-sample-btn" class="btn btn-xs btn-secondary">
+                        <i data-lucide="database"></i>
+                        <span>Load Sample Data</span>
+                    </button>
+                    <button type="button" id="clear-demo-data-btn" class="btn btn-xs btn-ghost-danger">
+                        <i data-lucide="trash-2"></i>
+                        <span>Clear Data</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- User Profile Footer -->
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div id="user-avatar" class="user-avatar">AM</div>
+                    <div class="user-info">
+                        <strong id="user-name">Alex Morgan</strong>
+                        <span id="user-email">demo@spendwise.app</span>
+                    </div>
+                </div>
+                <button type="button" id="logout-btn" class="btn btn-ghost btn-full logout-btn">
+                    <i data-lucide="log-out"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open navigation">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div>
+                        <h1 id="page-title" class="page-title">Dashboard</h1>
+                        <p id="page-subtitle" class="page-subtitle">Overview of your income, expenses, and budgets</p>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="month-switcher" aria-label="Select Month">
+                        <button type="button" id="prev-month-btn" class="icon-btn-sm" aria-label="Previous Month">
+                            <i data-lucide="chevron-left"></i>
+                        </button>
+                        <input type="month" id="active-month-input" class="month-input" aria-label="Active Month" />
+                        <button type="button" id="next-month-btn" class="icon-btn-sm" aria-label="Next Month">
+                            <i data-lucide="chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <button type="button" id="open-add-tx-btn" class="btn btn-primary">
+                        <i data-lucide="plus"></i>
+                        <span>Add Transaction</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Demo Mode Banner -->
+            <div id="demo-banner" class="demo-banner hidden">
+                <div class="demo-banner-left">
+                    <i data-lucide="info"></i>
+                    <span><strong>Demo Mode (LocalStorage):</strong> Connect Supabase in <code>js/config.js</code> for cloud persistence.</span>
+                </div>
+                <div class="demo-banner-actions">
+                    <button type="button" id="banner-sample-btn" class="btn btn-xs btn-secondary">Load Sample Data</button>
+                </div>
+            </div>
+
+            <main class="main-content">
+                <!-- ======================================================= -->
+                <!-- VIEW 1: DASHBOARD                                       -->
+                <!-- ======================================================= -->
+                <section id="view-dashboard" class="view active">
+                    <!-- Dynamic Budget Alerts -->
+                    <div id="dashboard-alerts" class="alerts-stack"></div>
+
+                    <!-- KPI Cards -->
+                    <div class="kpi-grid">
+                        <article class="kpi-card kpi-income">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Total Income</span>
+                                <div class="kpi-icon"><i data-lucide="trending-up"></i></div>
+                            </div>
+                            <div id="kpi-income" class="kpi-value">$0.00</div>
+                            <div id="kpi-income-sub" class="kpi-sub">Selected month</div>
+                        </article>
+
+                        <article class="kpi-card kpi-expense">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Total Expenses</span>
+                                <div class="kpi-icon"><i data-lucide="trending-down"></i></div>
+                            </div>
+                            <div id="kpi-expense" class="kpi-value">$0.00</div>
+                            <div id="kpi-expense-sub" class="kpi-sub">Selected month</div>
+                        </article>
+
+                        <article class="kpi-card kpi-balance">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Current Balance</span>
+                                <div class="kpi-icon"><i data-lucide="landmark"></i></div>
+                            </div>
+                            <div id="kpi-balance" class="kpi-value">$0.00</div>
+                            <div id="kpi-balance-sub" class="kpi-sub">All-time net balance</div>
+                        </article>
+
+                        <article class="kpi-card kpi-budget">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Monthly Budget</span>
+                                <div class="kpi-icon"><i data-lucide="gauge"></i></div>
+                            </div>
+                            <div id="kpi-budget" class="kpi-value">Not Set</div>
+                            <div id="kpi-budget-sub" class="kpi-sub">Set a limit in Budgets</div>
+                            <div class="progress-track kpi-progress">
+                                <div id="kpi-budget-bar" class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="charts-grid">
+                        <article class="card chart-card">
+                            <div class="card-header">
+                                <div>
+                                    <h2>Monthly Spending &amp; Income</h2>
+                                    <p class="card-subtitle">6-month cashflow trend ending <span id="monthly-chart-period"></span></p>
+                                </div>
+                            </div>
+                            <div class="chart-wrap">
+                                <canvas id="monthly-chart"></canvas>
+                                <div id="monthly-chart-empty" class="chart-empty hidden">
+                                    <i data-lucide="bar-chart-3"></i>
+                                    <p>Add transactions to visualize monthly trends.</p>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="card chart-card">
+                            <div class="card-header">
+                                <div>
+                                    <h2>Category-Wise Spending</h2>
+                                    <p class="card-subtitle">Expense breakdown for selected month</p>
+                                </div>
+                            </div>
+                            <div class="chart-wrap chart-wrap-doughnut">
+                                <canvas id="category-chart"></canvas>
+                                <div id="category-chart-empty" class="chart-empty hidden">
+                                    <i data-lucide="pie-chart"></i>
+                                    <p>No expenses recorded for this month.</p>
+                                </div>
+                            </div>
+                            <div id="category-legend" class="category-legend"></div>
+                        </article>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <article class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2>Recent Transactions</h2>
+                                <p class="card-subtitle">Latest activity for <span id="recent-tx-period"></span></p>
+                            </div>
+                            <button type="button" id="view-all-tx-btn" class="btn btn-sm btn-secondary">
+                                <span>View All</span>
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th class="text-right">Amount</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-transactions-body"></tbody>
+                            </table>
+                        </div>
+                        <div id="recent-transactions-empty" class="empty-state hidden">
+                            <i data-lucide="receipt"></i>
+                            <h3>No transactions yet</h3>
+                            <p>Record your first income or expense to populate your dashboard.</p>
+                            <div class="empty-state-actions">
+                                <button type="button" id="empty-add-tx-btn" class="btn btn-primary btn-sm">
+                                    <i data-lucide="plus"></i>
+                                    <span>Add Transaction</span>
+                                </button>
+                                <button type="button" id="empty-sample-btn" class="btn btn-secondary btn-sm hidden">
+                                    <i data-lucide="database"></i>
+                                    <span>Load Sample Data</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- ======================================================= -->
+                <!-- VIEW 2: TRANSACTIONS                                    -->
+                <!-- ======================================================= -->
+                <section id="view-transactions" class="view hidden">
+                    <div class="summary-strip">
+                        <div class="summary-pill">
+                            <span>Showing</span>
+                            <strong id="tx-summary-count">0 transactions</strong>
+                        </div>
+                        <div class="summary-pill">
+                            <span>Income</span>
+                            <strong id="tx-summary-income" class="text-success">$0.00</strong>
+                        </div>
+                        <div class="summary-pill">
+                            <span>Expenses</span>
+                            <strong id="tx-summary-expense" class="text-danger">$0.00</strong>
+                        </div>
+                        <div class="summary-pill">
+                            <span>Net</span>
+                            <strong id="tx-summary-net">$0.00</strong>
+                        </div>
+                    </div>
+
+                    <article class="card">
+                        <div class="filters-bar">
+                            <div class="search-box">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="tx-search-input" placeholder="Search description or category..." />
+                            </div>
+
+                            <div class="filter-controls">
+                                <select id="tx-filter-type" aria-label="Filter by type">
+                                    <option value="all">All Types</option>
+                                    <option value="expense">Expenses Only</option>
+                                    <option value="income">Income Only</option>
+                                </select>
+
+                                <select id="tx-filter-category" aria-label="Filter by category">
+                                    <option value="all">All Categories</option>
+                                </select>
+
+                                <select id="tx-filter-scope" aria-label="Filter by month scope">
+                                    <option value="selected-month">Selected Month</option>
+                                    <option value="all-months">All Months</option>
+                                </select>
+
+                                <select id="tx-sort-by" aria-label="Sort transactions">
+                                    <option value="date-desc">Newest First</option>
+                                    <option value="date-asc">Oldest First</option>
+                                    <option value="amount-desc">Highest Amount</option>
+                                    <option value="amount-asc">Lowest Amount</option>
+                                </select>
+
+                                <button type="button" id="tx-reset-filters-btn" class="btn btn-sm btn-ghost">
+                                    <i data-lucide="rotate-ccw"></i>
+                                    <span>Reset</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th class="text-right">Amount</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-table-body"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="transactions-empty-state" class="empty-state hidden">
+                            <i data-lucide="search-x"></i>
+                            <h3>No matching transactions</h3>
+                            <p>Try adjusting your search filters or add a new transaction.</p>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- ======================================================= -->
+                <!-- VIEW 3: BUDGETS                                         -->
+                <!-- ======================================================= -->
+                <section id="view-budgets" class="view hidden">
+                    <div class="budgets-top-grid">
+                        <!-- Overall Monthly Budget -->
+                        <article class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2>Overall Monthly Budget</h2>
+                                    <p class="card-subtitle">Total spending cap for <span id="budget-month-label"></span></p>
+                                </div>
+                                <button type="button" id="remove-overall-budget-btn" class="btn btn-xs btn-ghost-danger hidden">
+                                    <i data-lucide="trash-2"></i>
+                                    <span>Clear</span>
+                                </button>
+                            </div>
+
+                            <form id="overall-budget-form" class="inline-budget-form" novalidate>
+                                <div class="form-group flex-1">
+                                    <label for="overall-budget-input">Monthly Limit ($)</label>
+                                    <input type="number" id="overall-budget-input" step="0.01" min="1" placeholder="e.g. 2500.00" required />
+                                    <span id="overall-budget-error" class="field-error"></span>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i data-lucide="save"></i>
+                                    <span>Save Monthly Budget</span>
+                                </button>
+                            </form>
+
+                            <div id="overall-budget-status" class="overall-budget-status"></div>
+                        </article>
+
+                        <!-- Add Category Budget -->
+                        <article class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2>Set Category Budget</h2>
+                                    <p class="card-subtitle">Monitor individual spending limits with 80% alerts</p>
+                                </div>
+                                <button type="button" id="copy-prev-budgets-btn" class="btn btn-xs btn-secondary">
+                                    <i data-lucide="copy"></i>
+                                    <span>Copy Prev Month</span>
+                                </button>
+                            </div>
+
+                            <form id="category-budget-form" class="category-budget-form" novalidate>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="budget-category-select">Expense Category</label>
+                                        <select id="budget-category-select" required></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="budget-limit-input">Budget Limit ($)</label>
+                                        <input type="number" id="budget-limit-input" step="0.01" min="1" placeholder="e.g. 400.00" required />
+                                    </div>
+                                </div>
+                                <span id="category-budget-error" class="field-error"></span>
+                                <button type="submit" class="btn btn-primary">
+                                    <i data-lucide="plus-circle"></i>
+                                    <span>Save Category Budget</span>
+                                </button>
+                            </form>
+                        </article>
+                    </div>
+
+                    <!-- Category Budgets Progress Grid -->
+                    <article class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2>Category Budget Progress</h2>
+                                <p class="card-subtitle">Warnings trigger automatically at &ge;80% and alerts at &ge;100%</p>
+                            </div>
+                        </div>
+
+                        <div id="category-budgets-grid" class="budget-cards-grid"></div>
+
+                        <div id="budgets-empty-state" class="empty-state hidden">
+                            <i data-lucide="target"></i>
+                            <h3>No category budgets set for this month</h3>
+                            <p>Add category limits above to track progress and get early overspending alerts.</p>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- ======================================================= -->
+                <!-- VIEW 4: AI SMART INSIGHTS                               -->
+                <!-- ======================================================= -->
+                <section id="view-insights" class="view hidden">
+                    <div class="insights-header-bar">
+                        <div class="ai-badge">
+                            <i data-lucide="sparkles"></i>
+                            <span>AI Financial Analyst</span>
+                        </div>
+                        <p class="insights-integrity-note">
+                            All predictions and recommendations are computed directly from your recorded transactions—zero fabricated data.
+                        </p>
+                    </div>
+
+                    <div id="insights-empty-state" class="card empty-state hidden">
+                        <i data-lucide="brain-circuit"></i>
+                        <h3>Not enough spending data yet</h3>
+                        <p>Add expense transactions for <span id="insights-empty-month"></span> so SpendWise can analyze patterns, identify your top category, and forecast month-end spending.</p>
+                        <button type="button" id="insights-add-tx-btn" class="btn btn-primary btn-sm">
+                            <i data-lucide="plus"></i>
+                            <span>Add Expense</span>
+                        </button>
+                    </div>
+
+                    <div id="insights-content" class="insights-layout">
+                        <!-- Top 3 Insight Cards -->
+                        <div class="insights-kpi-grid">
+                            <article id="insight-top-category" class="card insight-card"></article>
+                            <article id="insight-prediction" class="card insight-card"></article>
+                            <article id="insight-pattern" class="card insight-card"></article>
+                        </div>
+
+                        <div class="insights-detail-grid">
+                            <!-- Statistical Prediction Formula & Breakdown -->
+                            <article class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h2>Month-End Forecast Methodology</h2>
+                                        <p class="card-subtitle">Statistical daily burn-rate &amp; standard error projection</p>
+                                    </div>
+                                </div>
+                                <div id="insight-math-details" class="math-breakdown"></div>
+                            </article>
+
+                            <!-- Category Distribution Bars -->
+                            <article class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h2>Spending Concentration</h2>
+                                        <p class="card-subtitle">Share of expenses by category</p>
+                                    </div>
+                                </div>
+                                <div id="insight-category-bars" class="category-bars-list"></div>
+                            </article>
+                        </div>
+
+                        <!-- Actionable Savings Recommendations -->
+                        <article class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2>Personalized Money-Saving Suggestions</h2>
+                                    <p class="card-subtitle">Data-backed actions tailored to your actual habits</p>
+                                </div>
+                            </div>
+                            <div id="insight-recommendations" class="recommendations-list"></div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- ======================================================= -->
+                <!-- VIEW 5: REPORTS                                         -->
+                <!-- ======================================================= -->
+                <section id="view-reports" class="view hidden">
+                    <article class="card report-export-card">
+                        <div>
+                            <h2>Financial Reports &amp; CSV Export</h2>
+                            <p class="card-subtitle">Review monthly performance and download spreadsheet-ready CSV files.</p>
+                        </div>
+                        <div class="report-export-actions">
+                            <button type="button" id="export-month-csv-btn" class="btn btn-primary btn-sm">
+                                <i data-lucide="download"></i>
+                                <span>Download Month CSV</span>
+                            </button>
+                            <button type="button" id="export-all-csv-btn" class="btn btn-secondary btn-sm">
+                                <i data-lucide="file-spreadsheet"></i>
+                                <span>Download All CSV</span>
+                            </button>
+                            <button type="button" id="export-summary-csv-btn" class="btn btn-secondary btn-sm">
+                                <i data-lucide="table"></i>
+                                <span>Download Monthly Summary CSV</span>
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Selected Month Report Summary -->
+                    <div class="kpi-grid">
+                        <article class="kpi-card">
+                            <span class="kpi-label">Month Income</span>
+                            <div id="report-month-income" class="kpi-value text-success">$0.00</div>
+                        </article>
+                        <article class="kpi-card">
+                            <span class="kpi-label">Month Expenses</span>
+                            <div id="report-month-expense" class="kpi-value text-danger">$0.00</div>
+                        </article>
+                        <article class="kpi-card">
+                            <span class="kpi-label">Net Savings</span>
+                            <div id="report-month-savings" class="kpi-value">$0.00</div>
+                        </article>
+                        <article class="kpi-card">
+                            <span class="kpi-label">Savings Rate</span>
+                            <div id="report-savings-rate" class="kpi-value">0.0%</div>
+                        </article>
+                    </div>
+
+                    <div class="reports-grid">
+                        <!-- Category-Wise Spending Report -->
+                        <article class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2>Category-Wise Spending (<span id="report-cat-month-label"></span>)</h2>
+                                    <p class="card-subtitle">Expenses compared against category budgets</p>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th class="text-right">Txns</th>
+                                            <th class="text-right">Spent</th>
+                                            <th class="text-right">Share</th>
+                                            <th class="text-right">Budget</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="report-category-body"></tbody>
+                                </table>
+                            </div>
+                        </article>
+
+                        <!-- Monthly Expense Summary History -->
+                        <article class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2>Monthly Expense Summary</h2>
+                                    <p class="card-subtitle">Month-by-month income, expenses, and savings</p>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Month</th>
+                                            <th class="text-right">Income</th>
+                                            <th class="text-right">Expenses</th>
+                                            <th class="text-right">Net</th>
+                                            <th class="text-right">Savings %</th>
+                                            <th>Top Category</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="report-monthly-body"></tbody>
+                                </table>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ADD / EDIT TRANSACTION MODAL                                        -->
+    <!-- =================================================================== -->
+    <div id="tx-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
+        <div class="modal-backdrop" data-close-modal="tx-modal"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 id="tx-modal-title">Add Transaction</h2>
+                <button type="button" id="tx-modal-close" class="icon-btn" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <form id="tx-form" class="modal-form" novalidate>
+                <input type="hidden" id="tx-edit-id" value="" />
+                <input type="hidden" id="tx-type-input" value="expense" />
+
+                <div class="type-toggle" role="group" aria-label="Transaction Type">
+                    <button type="button" id="tx-type-expense" class="type-btn active" data-type="expense">
+                        <i data-lucide="arrow-up-right"></i>
+                        <span>Expense</span>
+                    </button>
+                    <button type="button" id="tx-type-income" class="type-btn" data-type="income">
+                        <i data-lucide="arrow-down-left"></i>
+                        <span>Income</span>
+                    </button>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tx-amount">Amount ($)</label>
+                        <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0.00" required />
+                        <span id="tx-amount-error" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tx-date">Date</label>
+                        <input type="date" id="tx-date" required />
+                        <span id="tx-date-error" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tx-category">Category</label>
+                    <select id="tx-category" required></select>
+                    <span id="tx-category-error" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="tx-description">Description</label>
+                    <input type="text" id="tx-description" maxlength="160" placeholder="e.g. Grocery shopping at Trader Joe's" required />
+                    <span id="tx-description-error" class="field-error"></span>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="tx-cancel-btn" class="btn btn-ghost">Cancel</button>
+                    <button type="submit" id="tx-submit-btn" class="btn btn-primary">Save Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- CONFIRMATION MODAL                                                  -->
+    <!-- =================================================================== -->
+    <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal-backdrop" data-close-modal="confirm-modal"></div>
+        <div class="modal-dialog modal-dialog-sm">
+            <div class="modal-header">
+                <h2 id="confirm-title">Confirm Action</h2>
+                <button type="button" id="confirm-close-btn" class="icon-btn" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <p id="confirm-message" class="confirm-message">Are you sure you want to proceed?</p>
+            <div class="modal-footer">
+                <button type="button" id="confirm-cancel-btn" class="btn btn-ghost">Cancel</button>
+                <button type="button" id="confirm-ok-btn" class="btn btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>
